@@ -1,0 +1,12 @@
+node_modules
+dist-desktop/
+.DS_Store
+Thumbs.db
+.idea
+.env
+*.log
+/dev/certs
+qrcode-svg/
+turnserver.conf
+rtc_config.json
+ssl/
