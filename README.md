@@ -131,4 +131,4 @@ ZynDrop/
 
 ## License
 
-ISC License &mdash; ZynDrop &copy; 2026 **Praneeth Reddy Illuru** ([github.com/praneethilluru/ZynDrop](https://github.com/praneethilluru/ZynDrop))
+GPL-v3.0 License &mdash; ZynDrop &copy; 2026 **Praneeth Reddy Illuru** ([github.com/praneethilluru/ZynDrop](https://github.com/praneethilluru/ZynDrop))
