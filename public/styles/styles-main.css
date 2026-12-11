@@ -199,7 +199,7 @@ body {
     margin: 0;
     width: 100%;
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
     overflow-y: auto;
     font-family: var(--font-sans);
     font-size: 14px;
@@ -2076,7 +2076,40 @@ x-noscript { background: var(--brand); color: #ffffff; z-index: 60; }
 }
 
 @media screen and (max-width: 600px) {
-    :root { --l-inset: 8px; --l-radius: 20px; --hero-sink: 180px; }
+    :root { --l-inset: 6px; --l-radius: 18px; --hero-sink: 112px; --peer-width: 122px; }
+    .l-wrap { padding: 0 14px; }
+    .l-head { height: 54px; }
+    .l-head-inner { gap: 8px; }
+    .brand-tile-icon { width: 28px; }
+    .brand-tile-word { padding: 0 8px; font-size: 13.5px; }
+    .head-actions { gap: 4px; }
     .head-btn-ghost { display: none; }
+    .head-cta { height: 30px; padding: 0 10px; font-size: 12px; }
+    .l-hero { padding: 24px 0 20px; }
+    .launch-pill { margin-bottom: 12px; font-size: 11px; padding: 3px 10px 3px 5px; }
+    .l-hero h1 { font-size: clamp(27px, 7.6vw, 34px); line-height: 1.04; }
+    .l-lede { margin-top: 12px; font-size: 14px; line-height: 1.48; }
+    .l-hero-actions { margin-top: 18px; width: 100%; gap: 8px; }
+    .l-hero-actions .btn { flex: 1 1 135px; min-width: 0; height: 40px; padding: 0 12px; font-size: 13px; }
+    .l-hero-note { margin-top: 12px; font-size: 11px; }
+    .l-showcase { padding-bottom: 32px; }
+    .ed-device { border-radius: 18px; padding: 0 4px 4px; }
+    .ed-topbar { padding: 8px 10px; gap: 8px; }
+    .ed-dots { display: none; }
+    .ed-url-pill { font-size: 10px; padding: 3px 10px; }
+    .ed-window { padding: 6px; gap: 6px; border-radius: 14px; min-height: 0; }
+    .ed-panel { padding: 12px; border-radius: 12px; }
+    #center.ed-panel-center { min-height: 280px; padding: 12px; }
+    .ed-stage-hud { padding-bottom: 8px; }
+    .ed-stage-sub { font-size: 10px; }
+    .ed-ctrl-btn, .ed-primary-action { min-height: 40px; height: auto; padding: 8px 10px; font-size: 12.5px; }
+    .l-section { padding: 54px 0; }
+    .feats { gap: 10px; }
+    .feat { padding: 18px; border-radius: 16px; }
+    .feat-visual { height: 150px; }
+    .l-faq { padding: 54px 0; }
+    .cmp-card { padding: 20px; }
     .bp-arch-grid { grid-template-columns: 1fr; }
+    .bp-folder-popover { right: -42px; width: min(272px, calc(100vw - 24px)); }
+    .bp-folder-popover::before { right: 52px; }
 }

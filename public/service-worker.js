@@ -1,4 +1,4 @@
-const cacheVersion = 'v1.11.13-zyndrop';
+const cacheVersion = 'v1.11.14-zyndrop';
 const cacheTitle = `zyndrop-cache-${cacheVersion}`;
 const relativePathsToCache = [
     './',

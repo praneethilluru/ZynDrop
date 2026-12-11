@@ -588,6 +588,11 @@ class Peer {
         this._filesRequested = null;
         this._transferStartTime = performance.now();
         this._lastTelemetryUpdate = 0;
+        if (!this._activeOutgoingSplitMeta || this._activeOutgoingSplitMeta.partIndex === 1) {
+            this._speedSampleTime = 0;
+            this._speedSampleBytes = 0;
+            this._smoothedSpeedBps = 0;
+        }
         this._refreshConnectionType();
         if (this._busy) return;
         this._dequeueFile();
@@ -613,14 +618,15 @@ class Peer {
             mime: file.type
         });
         const hasBackpressure = typeof this._waitForBuffer === 'function';
-        const chunkSize = typeof this._getOptimalChunkSize === 'function' ? this._getOptimalChunkSize() : 64000;
+        const chunkSize = typeof this._getOptimalChunkSize === 'function' ? this._getOptimalChunkSize() : 131072;
         this._chunker = new FileChunker(file,
             chunk => this._send(chunk),
             offset => this._onPartitionEnd(offset),
             hasBackpressure ? () => this._waitForBuffer() : null,
             {
                 chunkSize: chunkSize,
-                maxPartitionSize: hasBackpressure ? 16 * 1024 * 1024 : 8 * 1024 * 1024,
+                firstPartitionSize: hasBackpressure ? 4 * 1024 * 1024 : 8 * 1024 * 1024,
+                maxPartitionSize: 16 * 1024 * 1024,
                 streamContinuously: hasBackpressure
             });
         this._chunker.nextPartition();
@@ -769,6 +775,11 @@ class Peer {
         this._totalBytesReceived = 0;
         this._transferStartTime = performance.now();
         this._lastTelemetryUpdate = 0;
+        if (!splitMeta || splitMeta.partIndex === 1) {
+            this._speedSampleTime = 0;
+            this._speedSampleBytes = 0;
+            this._smoothedSpeedBps = 0;
+        }
         this._refreshConnectionType();
         this._busy = true;
         this._filesReceived = [];
@@ -873,8 +884,29 @@ class Peer {
             elapsedStart = this._outgoingSplitStartTime || this._splitTransferStartTime || this._transferStartTime;
         }
 
-        const elapsedSec = elapsedStart ? Math.max((performance.now() - elapsedStart) / 1000, 0.05) : 0;
-        const speedBps = elapsedSec > 0 ? effectiveTransferred / elapsedSec : 0;
+        const now = performance.now();
+        const elapsedSec = elapsedStart ? Math.max((now - elapsedStart) / 1000, 0.05) : 0;
+        let speedBps = elapsedSec > 0 ? effectiveTransferred / elapsedSec : 0;
+
+        if (this._speedSampleTime && this._speedSampleBytes !== undefined) {
+            const dt = (now - this._speedSampleTime) / 1000;
+            const dBytes = effectiveTransferred - this._speedSampleBytes;
+            if (dt >= 0.25 && dBytes >= 0) {
+                const instBps = dBytes / dt;
+                this._smoothedSpeedBps = this._smoothedSpeedBps
+                    ? (this._smoothedSpeedBps * 0.45 + instBps * 0.55)
+                    : instBps;
+                this._speedSampleTime = now;
+                this._speedSampleBytes = effectiveTransferred;
+            }
+        } else {
+            this._speedSampleTime = now;
+            this._speedSampleBytes = effectiveTransferred;
+            this._smoothedSpeedBps = 0;
+        }
+        if (this._smoothedSpeedBps > 0 && elapsedSec > 0.3) {
+            speedBps = this._smoothedSpeedBps;
+        }
 
         Events.fire('set-progress', {
             peerId: this._peerId,
@@ -1345,9 +1377,9 @@ class RTCPeer extends Peer {
                 clearTimeout(timer);
                 resolve();
             };
-            const timer = setTimeout(finish, 25);
+            // Long hang-safety fallback so bufferedamountlow governs full 8 MB burst refills (no 25ms busy-stall)
+            const timer = setTimeout(finish, 400);
             this._channel.addEventListener('bufferedamountlow', finish, { once: true });
-            // Guard against race if SCTP already drained below threshold before listener attached
             if (this._channel.bufferedAmount <= this._channel.bufferedAmountLowThreshold) {
                 finish();
             }
@@ -1699,6 +1731,7 @@ class FileChunker {
 
     constructor(file, onChunk, onPartitionEnd, waitForBuffer = null, options = {}) {
         this._chunkSize = options.chunkSize || 64000;
+        this._firstPartitionSize = options.firstPartitionSize || options.maxPartitionSize || (8 * 1024 * 1024);
         this._maxPartitionSize = options.maxPartitionSize || (8 * 1024 * 1024);
         this._streamContinuously = !!options.streamContinuously;
         this._offset = 0;
@@ -1710,7 +1743,8 @@ class FileChunker {
     }
 
     async nextPartition() {
-        let currentEnd = Math.min(this._offset + this._maxPartitionSize, this._file.size);
+        const initialSize = this._offset === 0 ? this._firstPartitionSize : this._maxPartitionSize;
+        let currentEnd = Math.min(this._offset + initialSize, this._file.size);
         let nextSlicePromise = this._file.slice(this._offset, currentEnd).arrayBuffer();
 
         while (true) {

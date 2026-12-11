@@ -458,13 +458,14 @@ function changeFavicon(src) {
 }
 
 function arrayBufferToBase64(buffer) {
-    let binary = '';
-    let bytes = new Uint8Array(buffer);
-    let len = bytes.byteLength;
-    for (let i = 0; i < len; i++) {
-        binary += String.fromCharCode(bytes[i]);
+    const bytes = new Uint8Array(buffer);
+    const len = bytes.byteLength;
+    const parts = [];
+    const chunk = 0x8000;
+    for (let i = 0; i < len; i += chunk) {
+        parts.push(String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + chunk, len))));
     }
-    return window.btoa( binary );
+    return window.btoa(parts.join(''));
 }
 
 function base64ToArrayBuffer(base64) {

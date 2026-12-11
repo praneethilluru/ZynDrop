@@ -177,13 +177,34 @@ x-peer:not([status]):focus x-icon {
 x-peer[status] x-icon { opacity: 0.9; transform: scale(1); }
 x-peer.ws-peer .icon-wrapper { border: solid 2px var(--ws-peer-color); }
 
+#websocket-fallback[hidden] {
+    display: none !important;
+}
+
 #websocket-fallback {
-    opacity: 0.75;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 10px auto 0;
+    padding: 6px 12px;
+    max-width: calc(100% - 16px);
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--raised);
+    color: var(--muted);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 10.5px;
+    line-height: 1.45;
+    text-align: center;
+    order: -1;
+    z-index: 2;
 }
 
 #websocket-fallback > span:nth-of-type(2) {
+    color: var(--text);
+    font-weight: 600;
     border-bottom: solid 2px var(--ws-peer-color);
 }
 
@@ -683,4 +704,20 @@ x-paper > .btn-row { margin: 4px 10px 10px; }
     display: block;
     border-radius: 8px;
     border: 1px solid var(--line);
+}
+
+@media screen and (max-width: 600px) {
+    .textarea { font-size: 16px; min-height: 84px; padding: 12px; }
+    x-peers { gap: 8px; padding: 10px 0; }
+    x-peer { padding: 10px 6px 9px; border-radius: 12px; }
+    x-peer .icon-wrapper { width: 50px; height: 50px; padding: 11px; }
+    x-peer x-icon::before { width: 52px; height: 52px; margin-top: -31px; margin-left: -26px; }
+    .progress { width: 66px; height: 66px; margin-left: -33px; clip: rect(0px, 66px, 66px, 33px); }
+    .circle { width: 66px; height: 66px; clip: rect(0px, 33px, 66px, 0px); }
+    x-dialog x-background { padding: 12px 8px; }
+    x-dialog x-paper { width: 100%; max-height: 92dvh; overflow-y: auto; border-radius: 14px; }
+    .input-key-container > input { width: 38px; height: 42px; min-height: 42px; font-size: 18px; margin: 0 2px; }
+    .key { font-size: 28px; letter-spacing: 8px; text-indent: 8px; }
+    .btn-row { gap: 8px; padding: 10px 12px 14px; }
+    #websocket-fallback { font-size: 10px; padding: 5px 10px; border-radius: 10px; }
 }
