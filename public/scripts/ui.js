@@ -673,10 +673,12 @@ class PeerUI {
     }
 
     _formatTelemetrySpeed(bps) {
-        if (!bps || bps <= 0) return '0.0 MB/s';
-        if (bps >= 1048576) return `${(bps / 1048576).toFixed(1)} MB/s`;
-        if (bps >= 1024) return `${Math.round(bps / 1024)} KB/s`;
-        return `${Math.round(bps)} B/s`;
+        if (!bps || bps <= 0) return '0.0 MB/s · 0 Mbps';
+        const mbps = (bps * 8) / 1000000;
+        const mbpsStr = mbps >= 10 ? `${Math.round(mbps)} Mbps` : `${mbps.toFixed(1)} Mbps`;
+        if (bps >= 1048576) return `${(bps / 1048576).toFixed(1)} MB/s · ${mbpsStr}`;
+        if (bps >= 1024) return `${Math.round(bps / 1024)} KB/s · ${mbpsStr}`;
+        return `${Math.round(bps)} B/s · ${mbpsStr}`;
     }
 
     setProgress(progress, status, telemetry = null) {
